@@ -382,6 +382,10 @@ test('estructura: el menu de usuario usa el componente de Clerk y no un avatar p
     'la sesion debe montar el componente de Clerk');
   assert.match(sesion, /clerk\.unmountUserButton\(caja\)/,
     'debe desmontarse antes de volver a montar, o el tema deja dos botones');
+  assert.match(sesion, /sidebar-user-avatar'\)\.classList\.add\('hidden'\)/,
+    'el avatar de iniciales debe ocultarse cuando entra el componente');
+  assert.match(sesion, /salir\.classList\.add\('hidden'\)/,
+    'el boton propio de cerrar sesion debe ocultarse: el componente ya lo ofrece');
 });
 
 test('estructura: ningun texto se pinta con el color de fondo de la estructura', () => {

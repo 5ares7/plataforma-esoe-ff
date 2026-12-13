@@ -212,34 +212,15 @@ function opcionesDelBotonDeUsuario() {
   };
 }
 
-function mostrarAlternativaDelBoton(caja, montado) {
-  caja.classList.toggle('hidden', !montado);
-  const avatar = document.getElementById('sidebar-user-avatar');
-  if (avatar) avatar.classList.toggle('hidden', montado);
-  const salir = document.querySelector('.btn-logout');
-  if (salir) salir.classList.toggle('hidden', montado);
-}
-
 function montarBotonDeUsuario() {
   const caja = document.getElementById('sidebar-user-boton');
   if (!caja || !sesionReal.clerk || !sesionReal.clerk.isSignedIn) return;
-  actualizarBotonDeUsuario(caja);
+  sesionReal.clerk.mountUserButton(caja, opcionesDelBotonDeUsuario());
+  caja.classList.remove('hidden');
+  document.getElementById('sidebar-user-avatar').classList.add('hidden');
+  const salir = document.querySelector('.btn-logout');
+  if (salir) salir.classList.add('hidden');
   vigilarTemaDelBoton(caja);
-}
-
-function actualizarBotonDeUsuario(caja) {
-  try {
-    if (sesionReal.botonMontado) {
-      sesionReal.clerk.unmountUserButton(caja);
-      sesionReal.botonMontado = false;
-    }
-    sesionReal.clerk.mountUserButton(caja, opcionesDelBotonDeUsuario());
-    sesionReal.botonMontado = true;
-  } catch {
-    mostrarAlternativaDelBoton(caja, false);
-    return;
-  }
-  mostrarAlternativaDelBoton(caja, true);
 }
 
 function vigilarTemaDelBoton(caja) {
@@ -249,7 +230,8 @@ function vigilarTemaDelBoton(caja) {
     const esNoche = document.documentElement.hasAttribute('data-noche');
     if (esNoche === eraNoche || !sesionReal.clerk.isSignedIn) return;
     eraNoche = esNoche;
-    actualizarBotonDeUsuario(caja);
+    sesionReal.clerk.unmountUserButton(caja);
+    sesionReal.clerk.mountUserButton(caja, opcionesDelBotonDeUsuario());
   });
   sesionReal.vigilaTemaBoton.observe(document.documentElement, { attributes: true, attributeFilter: ['data-noche'] });
 }
