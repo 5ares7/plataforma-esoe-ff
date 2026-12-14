@@ -883,23 +883,34 @@ select.form-control { width: auto; min-width: 180px; max-width: 100%; }
 .ayuda-acceso summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--texto); }
 .ayuda-acceso summary:focus-visible { outline: 2px solid var(--estructura); outline-offset: 2px; }
 .ayuda-acceso details p { padding: 0 0 14px; color: var(--piedra); max-width: 65ch; }
-#login-clerk { display: flex; justify-content: flex-start; width: 100%; max-width: 420px; }
+#login-clerk { display: flex; justify-content: flex-start; width: 100%; max-width: 420px; perspective: 1200px; }
 #login-clerk > * { flex: 1 1 auto; }
 #login-clerk .acceso-raiz, #login-clerk .acceso-tarjeta { width: 100% !important; max-width: 420px !important; }
-#login-clerk .acceso-tarjeta { width: 100%; background: var(--vidrio); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-sombra); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border-radius: 24px; overflow: hidden; }
-#login-clerk .acceso-tarjeta-interior { background: transparent; box-shadow: none; border: 0; padding: 28px 28px 20px; gap: 20px; }
+#login-clerk .acceso-tarjeta { position: relative; width: 100%; background: var(--vidrio); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-sombra); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); border-radius: 24px; overflow: hidden; animation: acceso-entra 0.7s var(--curva-entrada) both; }
+#login-clerk .acceso-tarjeta::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, transparent, var(--marca-3), var(--acento-titulo), transparent); opacity: 0.9; }
+#login-clerk .acceso-tarjeta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(120% 60% at 15% -10%, var(--acceso-brillo), transparent 60%); }
+#login-clerk .acceso-tarjeta-interior { position: relative; background: transparent; box-shadow: none; border: 0; padding: 30px 28px 22px; gap: 18px; }
 #login-clerk .acceso-oculto { display: none !important; }
-#login-clerk .acceso-etiqueta { font-size: var(--fs-sm); font-weight: 600; color: var(--texto); }
-#login-clerk .acceso-campo { min-height: 48px; border-radius: 14px; border: 1px solid var(--linea); background: var(--vidrio-pulgar); box-shadow: inset 0 1px 2px var(--vidrio-tenue); font-size: var(--fs-base); color: var(--texto); }
-#login-clerk .acceso-campo:focus { outline: 2px solid var(--marca-1); outline-offset: 1px; }
-#login-clerk .acceso-boton { min-height: 50px; border-radius: 999px; border: 0; background: linear-gradient(180deg, var(--acceso-brillo) 0%, var(--acceso-brillo-fin) 60%), var(--estructura); color: var(--sobre-estructura); font-size: var(--fs-base); font-weight: 700; letter-spacing: .01em; text-transform: none; box-shadow: 0 8px 22px var(--acceso-sombra-boton), inset 0 1px 0 var(--acceso-borde-luz); transition: transform .18s var(--curva-entrada), box-shadow .18s var(--curva-entrada); }
+#login-clerk .acceso-etiqueta { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.01em; color: var(--texto); }
+#login-clerk .acceso-campo { min-height: 48px; border-radius: 14px; border: 1px solid var(--linea); background: var(--vidrio-pulgar); box-shadow: inset 0 1px 2px var(--vidrio-tenue); font-size: var(--fs-base); color: var(--texto); transition: border-color .2s var(--curva-entrada), box-shadow .25s var(--curva-entrada), background-color .2s ease; }
+#login-clerk .acceso-campo:hover { border-color: color-mix(in srgb, var(--marca-2) 55%, var(--linea)); }
+#login-clerk .acceso-campo:focus { outline: none; border-color: var(--marca-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--marca-2) 22%, transparent), inset 0 1px 2px var(--vidrio-tenue); }
+#login-clerk .acceso-boton { position: relative; overflow: hidden; min-height: 50px; border-radius: 999px; border: 0; background: linear-gradient(180deg, var(--acceso-brillo) 0%, var(--acceso-brillo-fin) 60%), var(--estructura); color: var(--sobre-estructura); font-size: var(--fs-base); font-weight: 700; letter-spacing: .01em; text-transform: none; box-shadow: 0 8px 22px var(--acceso-sombra-boton), inset 0 1px 0 var(--acceso-borde-luz); transition: transform .18s var(--curva-entrada), box-shadow .18s var(--curva-entrada); }
+#login-clerk .acceso-boton::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%); background-size: 250% 100%; background-position: 150% 0; transition: background-position .6s var(--curva-entrada); }
 #login-clerk .acceso-boton:hover { transform: translateY(-1px); box-shadow: 0 12px 28px var(--acceso-sombra-boton-fuerte), inset 0 1px 0 var(--acceso-borde-luz-fuerte); }
+#login-clerk .acceso-boton:hover::after { background-position: -50% 0; }
 #login-clerk .acceso-boton:active { transform: translateY(0) scale(.985); }
 #login-clerk .acceso-pie { background: transparent; border-top: 1px solid var(--vidrio-tenue); }
-#login-clerk .acceso-enlace { color: var(--enlace); font-weight: 600; }
+#login-clerk .acceso-enlace { color: var(--enlace); font-weight: 600; transition: color .2s ease; }
+#login-clerk .acceso-enlace:hover { color: var(--marca-2); }
+#login-clerk .acceso-tarjeta-interior > * { animation: acceso-sube .55s var(--curva-entrada) both; }
+#login-clerk .acceso-tarjeta-interior > :nth-child(2) { animation-delay: .06s; }
+#login-clerk .acceso-tarjeta-interior > :nth-child(n+3) { animation-delay: .12s; }
 html[data-noche] #login-clerk .acceso-campo { background: var(--acceso-campo-noche); color: var(--texto); }
 html[data-noche] #login-clerk .acceso-boton { background: var(--marca-2); color: var(--sobre-accion); }
-@media (prefers-reduced-motion: reduce) { #login-clerk .acceso-boton { transition: none; } }
+@keyframes acceso-entra { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes acceso-sube { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #login-clerk .acceso-boton, #login-clerk .acceso-campo, #login-clerk .acceso-enlace { transition: none; } #login-clerk .acceso-tarjeta, #login-clerk .acceso-tarjeta-interior > * { animation: none; } #login-clerk .acceso-boton::after { display: none; } }
 #login-salir { margin-top: 12px; }
 .section-title { font-family: var(--font-display); font-size: var(--fs-base); text-transform: uppercase; letter-spacing: .04em; margin: 24px 0 10px; color: var(--titulo); }
 

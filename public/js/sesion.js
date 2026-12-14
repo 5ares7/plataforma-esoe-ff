@@ -278,6 +278,23 @@ function montarAcceso(regreso) {
     forceRedirectUrl: regreso,
     fallbackRedirectUrl: regreso
   });
+  limpiarMarcaDeClerk(caja);
+}
+
+const TEXTOS_OCULTOS_CLERK = ['Development mode', 'Último uso', 'Last used'];
+
+function limpiarMarcaDeClerk(caja) {
+  const ocultar = () => {
+    caja.querySelectorAll('p, span, div').forEach((el) => {
+      if (el.childElementCount === 0 && TEXTOS_OCULTOS_CLERK.includes((el.textContent || '').trim())) {
+        el.style.display = 'none';
+      }
+    });
+  };
+  ocultar();
+  if (sesionReal.vigilaMarca) sesionReal.vigilaMarca.disconnect();
+  sesionReal.vigilaMarca = new MutationObserver(ocultar);
+  sesionReal.vigilaMarca.observe(caja, { childList: true, subtree: true });
 }
 
 function seguirElTema(regreso) {
