@@ -39,18 +39,20 @@ const POLITICA_DE_PERMISOS = [
 function politicaDeContenido(config) {
   const clerk = config.clerk.habilitado ? [`https://${config.clerk.dominio}`] : [];
   const desafio = config.clerk.habilitado ? ['https://challenges.cloudflare.com'] : [];
+  const proteccionClerk = config.clerk.habilitado ? ['https://*.protect.clerk.com'] : [];
+  const telemetriaClerk = config.clerk.habilitado ? ['https://clerk-telemetry.com', 'https://*.clerk-telemetry.com'] : [];
   return {
     useDefaults: true,
     directives: {
       'default-src': ["'self'"],
-      'script-src': ["'self'", ...clerk, ...desafio],
+      'script-src': ["'self'", ...clerk, ...desafio, ...proteccionClerk],
       'script-src-attr': ["'none'"],
       'style-src': ["'self'", "'unsafe-inline'"],
       'font-src': ["'self'"],
       'img-src': ["'self'", 'data:', ...(config.clerk.habilitado ? ['https://img.clerk.com'] : [])],
-      'connect-src': ["'self'", ...clerk],
+      'connect-src': ["'self'", ...clerk, ...proteccionClerk, ...telemetriaClerk],
       'worker-src': ["'self'", 'blob:'],
-      'frame-src': ["'self'", ...desafio],
+      'frame-src': ["'self'", ...desafio, ...proteccionClerk],
       'object-src': ["'none'"],
       'frame-ancestors': ["'none'"],
       'base-uri': ["'self'"],
