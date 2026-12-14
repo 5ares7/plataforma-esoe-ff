@@ -68,6 +68,13 @@ function crearApp(config, dependencias = {}) {
   });
   const auth = dependencias.auth || crearAutenticacion(config);
   const db = dependencias.db || null;
+
+  if (config.esProduccion && config.clerk.habilitado && /^pk_test_/.test(config.clerk.llavePublica)) {
+    registro.aviso('acceso configurado con claves de desarrollo de Clerk en produccion', {
+      efecto: 'Las instancias de desarrollo tienen limites estrictos de uso y el inicio de sesion puede fallar para los usuarios.',
+      remedio: 'Use una instancia de produccion (CLERK_PUBLISHABLE_KEY=pk_live_..., CLERK_SECRET_KEY=sk_live_...) con el dominio autorizado.'
+    });
+  }
   const crearAlmacenLimites = (prefijo) => config.limitePeticiones.almacen === 'postgres'
     ? new AlmacenLimitesPostgres(db, prefijo) : undefined;
   app.locals.aceptaTrafico = true;
