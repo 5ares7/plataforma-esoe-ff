@@ -22,3 +22,6 @@ vault/
 salida-vercel/
 respaldos/
 public/config-publica.json
+
+# Enlace local de la CLI de Vercel (no versionar)
+.vercel
