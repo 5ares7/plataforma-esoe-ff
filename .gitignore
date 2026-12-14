@@ -25,3 +25,6 @@ public/config-publica.json
 
 # Enlace local de la CLI de Vercel (no versionar)
 .vercel
+
+# Notas internas, no se publican
+LECCIONES.md
