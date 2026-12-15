@@ -37,7 +37,7 @@ Antes de publicar, actualice `APP_VERSION` en el proyecto con el SHA del commit.
 | `TRUST_PROXY` | `1` |
 | `CLAVE_CIFRADO` | 64 caracteres hex (`openssl rand -hex 32`) |
 | `ORIGEN_PUBLICO` | `https://plataforma-esoe.vercel.app,https://esoe.open5.tech` |
-| `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_JWT_KEY` | Aplicación de Clerk |
+| `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_JWT_KEY` | Instancia **de producción** de Clerk (`pk_live_…` / `sk_live_…`). Ver "Clerk en producción". |
 | `APP_VERSION` | SHA del commit publicado |
 
 ## Rotar la contraseña de `esoe_app`
@@ -57,3 +57,34 @@ Antes de publicar, actualice `APP_VERSION` en el proyecto con el SHA del commit.
 Vercel aplica un control anti-bots a peticiones desde centros de datos (respuesta 429 con
 "Vercel Security Checkpoint"); para verificar desde servidores use una red distinta o la
 sesión del navegador.
+
+## Clerk en producción
+
+**Síntoma:** los usuarios no pueden iniciar sesión en el sitio publicado, aunque el formulario
+de acceso aparece y la portada carga bien (imágenes, estilos y scripts responden `200`).
+
+**Causa:** el despliegue usa una **instancia de desarrollo** de Clerk. Se reconoce porque
+`CLERK_PUBLISHABLE_KEY` empieza por `pk_test_` y el dominio del acceso es del tipo
+`<algo>.clerk.accounts.dev`. En la consola del navegador aparece el aviso de Clerk:
+"Clerk has been loaded with development keys. Development instances have strict usage limits
+and should not be used when deploying your application to production." Las instancias de
+desarrollo tienen límites de uso estrictos (número de usuarios acotado y límites de peticiones)
+y dependen de cookies de terceros, por lo que el inicio de sesión falla de forma intermitente
+para usuarios reales. No es un problema de las imágenes ni del CDN.
+
+**Corrección (instancia de producción):**
+
+1. En el panel de Clerk, crear/activar la instancia **Production** para el dominio real
+   `esoe.open5.tech` y publicar los registros DNS que Clerk indique (p. ej. `CNAME`
+   para `clerk.esoe.open5.tech` y los de correo).
+2. Copiar las llaves de producción: `CLERK_PUBLISHABLE_KEY=pk_live_…`,
+   `CLERK_SECRET_KEY=sk_live_…` y la `CLERK_JWT_KEY` (JWKS/PEM) de esa instancia.
+3. En Vercel, sustituir esas tres variables en el entorno **Production** y dejar
+   `ORIGEN_PUBLICO=https://esoe.open5.tech` (el dominio donde los usuarios inician sesión).
+4. Volver a publicar (las variables solo entran en despliegues nuevos).
+
+**Comprobación:** `GET /api/config` devuelve una `llavePublica` que empieza por `pk_live_` y un
+`dominio` propio (`clerk.esoe.open5.tech`), y el aviso de "development keys" ya no aparece en la
+consola del navegador. Como salvaguarda, el servidor registra el aviso
+`acceso configurado con claves de desarrollo de Clerk en produccion` al arrancar si todavía se
+usan llaves `pk_test_` con `NODE_ENV=production`.
