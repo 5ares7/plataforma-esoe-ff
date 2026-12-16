@@ -95,3 +95,12 @@ test('sesion: la politica de contenido admite solo el dominio de Clerk configura
   assert.match(csp, /frame-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/\*\.protect\.clerk\.com(;|$)/);
   assert.doesNotMatch(csp, /script-src [^;]*('unsafe-inline'|'unsafe-eval'|\s\*(\s|;|$)|https?:(\s|;|$))/);
 });
+
+test('sesion: fuera de Vercel las metricas responden un script vacio en lugar de 404', async () => {
+  for (const ruta of ['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js']) {
+    const respuesta = await app.pedir(ruta);
+    assert.equal(respuesta.status, 200, ruta);
+    assert.match(respuesta.headers.get('content-type'), /^application\/javascript/, ruta);
+    assert.equal(await respuesta.text(), '', ruta);
+  }
+});

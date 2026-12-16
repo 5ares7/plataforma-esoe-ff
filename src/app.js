@@ -228,6 +228,10 @@ function crearApp(config, dependencias = {}) {
     }
   }));
 
+  app.get(['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js'], (req, res) => {
+    res.set('Cache-Control', 'no-cache').type('application/javascript').send('');
+  });
+
   app.use((req, res) => {
     res.status(404).type('text/plain').send('No encontrado');
   });
