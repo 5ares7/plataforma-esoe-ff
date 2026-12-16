@@ -12,7 +12,7 @@ const ENTORNO_PRODUCCION = Object.freeze({
   DATABASE_URL: 'postgresql://aws-0-us-east-1.pooler.supabase.com:6543/postgres',
   CLERK_PUBLISHABLE_KEY: `pk_live_${Buffer.from('clerk.esoe.example$').toString('base64')}`,
   CLERK_SECRET_KEY: `sk_live_${'s'.repeat(40)}`,
-  ORIGEN_PUBLICO: 'https://esoe.ejemplo.hn',
+  ORIGEN_PUBLICO: 'https://esoe.example',
   CLAVE_CIFRADO: 'b'.repeat(64),
   RATE_LIMIT_STORE: 'postgres'
 });
@@ -185,4 +185,20 @@ test('despliegue: un rol sin permiso real de escritura es un fallo', async () =>
   const informe = await comprobarDespliegue({ env: ENTORNO_PRODUCCION, conectar });
   assert.equal(informe.datos.puedeEscribir, false);
   assert.ok(informe.fallos.some((f) => f.includes('escribir en las tablas')), informe.fallos.join(' | '));
+});
+
+test('despliegue: avisa si el dominio de Clerk no cubre ningun origen publico', async () => {
+  const { conectar } = clienteFalso();
+  const informe = await comprobarDespliegue({
+    env: { ...ENTORNO_PRODUCCION, ORIGEN_PUBLICO: 'https://esoe.ejemplo.hn' }, conectar });
+  assert.ok(informe.avisos.some((a) => a.includes('no corresponde a ningun origen')), informe.avisos.join(' | '));
+});
+
+test('despliegue: un origen bajo el dominio de Clerk no genera aviso de dominio', async () => {
+  const { conectar } = clienteFalso();
+  const informe = await comprobarDespliegue({
+    env: { ...ENTORNO_PRODUCCION, ORIGEN_PUBLICO: 'https://plataforma.vercel.app,https://esoe.example' },
+    conectar
+  });
+  assert.ok(!informe.avisos.some((a) => a.includes('no corresponde a ningun origen')), informe.avisos.join(' | '));
 });

@@ -89,7 +89,9 @@ test('sesion: las respuestas no exponen el diagnostico del proveedor', async () 
 
 test('sesion: la politica de contenido admite solo el dominio de Clerk configurado', async () => {
   const csp = (await app.pedir('/')).headers.get('content-security-policy');
-  assert.match(csp, new RegExp(`script-src 'self' https://${DOMINIO_CLERK.replaceAll('.', '\\.')} https://challenges\\.cloudflare\\.com(;|$)`));
-  assert.match(csp, new RegExp(`connect-src 'self' https://${DOMINIO_CLERK.replaceAll('.', '\\.')}(;|$)`));
-  assert.doesNotMatch(csp, /script-src [^;]*('unsafe-inline'|'unsafe-eval'|\*)/);
+  const dominio = DOMINIO_CLERK.replaceAll('.', '\\.');
+  assert.match(csp, new RegExp(`script-src 'self' https://${dominio} https://challenges\\.cloudflare\\.com https://\\*\\.protect\\.clerk\\.com(;|$)`));
+  assert.match(csp, new RegExp(`connect-src 'self' https://${dominio} https://\\*\\.protect\\.clerk\\.com:\\* https://clerk-telemetry\\.com https://\\*\\.clerk-telemetry\\.com(;|$)`));
+  assert.match(csp, /frame-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/\*\.protect\.clerk\.com(;|$)/);
+  assert.doesNotMatch(csp, /script-src [^;]*('unsafe-inline'|'unsafe-eval'|\s\*(\s|;|$)|https?:(\s|;|$))/);
 });

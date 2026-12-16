@@ -72,7 +72,7 @@ desarrollo tienen límites de uso estrictos (número de usuarios acotado y lími
 y dependen de cookies de terceros, por lo que el inicio de sesión falla de forma intermitente
 para usuarios reales. No es un problema de las imágenes ni del CDN.
 
-**Corrección (instancia de producción):**
+**Corrección (instancia de producción):** procedimiento completo en [clerk-produccion.md](clerk-produccion.md).
 
 1. En el panel de Clerk, crear/activar la instancia **Production** para el dominio real
    `esoe.open5.tech` y publicar los registros DNS que Clerk indique (p. ej. `CNAME`

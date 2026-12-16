@@ -50,7 +50,7 @@ function politicaDeContenido(config) {
       'style-src': ["'self'", "'unsafe-inline'"],
       'font-src': ["'self'"],
       'img-src': ["'self'", 'data:', ...(config.clerk.habilitado ? ['https://img.clerk.com'] : [])],
-      'connect-src': ["'self'", ...clerk, ...proteccionClerk, ...telemetriaClerk],
+      'connect-src': ["'self'", ...clerk, ...proteccionClerk.map((origen) => `${origen}:*`), ...telemetriaClerk],
       'worker-src': ["'self'", 'blob:'],
       'frame-src': ["'self'", ...desafio, ...proteccionClerk],
       'object-src': ["'none'"],

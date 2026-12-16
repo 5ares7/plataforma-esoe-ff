@@ -175,6 +175,11 @@ function dominioDeClerk(llavePublica) {
   return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(dominio) ? dominio : '';
 }
 
+function tipoDeLlaveClerk(llave, prefijo) {
+  const partes = new RegExp(`^${prefijo}_(test|live)_`).exec(llave || '');
+  return partes ? partes[1] : '';
+}
+
 function tiemposHttpDe(env) {
   const keepAliveMs = leerEnteroAcotado(env, 'HTTP_KEEPALIVE_TIMEOUT_MS', 5000, 1000, 300000);
   const cabecerasMs = leerEnteroAcotado(env, 'HTTP_HEADERS_TIMEOUT_MS', 10000, 1000, 300000);
@@ -255,6 +260,11 @@ function validarConfig(config) {
   if (Boolean(clerk.llavePublica) !== Boolean(clerk.llaveSecreta)) {
     errores.push('CLERK_PUBLISHABLE_KEY y CLERK_SECRET_KEY deben definirse juntas.');
   }
+  const tipoPublica = tipoDeLlaveClerk(clerk.llavePublica, 'pk');
+  const tipoSecreta = tipoDeLlaveClerk(clerk.llaveSecreta, 'sk');
+  if (tipoPublica && tipoSecreta && tipoPublica !== tipoSecreta) {
+    errores.push('CLERK_PUBLISHABLE_KEY y CLERK_SECRET_KEY son de instancias distintas (una test y otra live).');
+  }
   if (integraciones.claveCifrado && !CLAVE_CIFRADO_HEX.test(integraciones.claveCifrado)) {
     errores.push('CLAVE_CIFRADO debe tener 64 caracteres hexadecimales (openssl rand -hex 32).');
   }
@@ -322,4 +332,4 @@ function validarConfig(config) {
   return errores;
 }
 
-module.exports = { cargarConfig, validarConfig, tiemposHttpDe, urlSinParametrosTls, parametrosTlsDeUrl, modoImplicitoPorUrl, dominioDeClerk, tlsDeBaseDeDatos, hostDeBaseDeDatos, esHostLocal, MODOS_TLS };
+module.exports = { cargarConfig, validarConfig, tiemposHttpDe, urlSinParametrosTls, parametrosTlsDeUrl, modoImplicitoPorUrl, dominioDeClerk, tipoDeLlaveClerk, tlsDeBaseDeDatos, hostDeBaseDeDatos, esHostLocal, MODOS_TLS };

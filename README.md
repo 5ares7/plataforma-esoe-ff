@@ -194,3 +194,4 @@ Los detalles operativos están en [`docs/operacion.md`](docs/operacion.md).
 
 * [Manual de procedimientos](docs/manual.md): entorno, variables, verificación, estilo del código,
   archivos derivados y despliegue.
+* [Clerk en producción](docs/clerk-produccion.md): instancia de producción, DNS, llaves y comprobación.
