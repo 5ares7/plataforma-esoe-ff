@@ -41,7 +41,7 @@ en el repositorio). `.env.example` lista las variables sin valores.
 | `CORS_ORIGINS` | Orígenes externos autorizados a consumir la API, separados por coma. Vacío: ninguno. |
 | `TRUST_PROXY` | Número de proxies inversos delante de la aplicación (`0`: ninguno). |
 | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX` | Ventana y máximo de peticiones por cliente. |
-| `PRUEBAS_DATABASE_URL` | Solo para pruebas: PostgreSQL desechable con permiso `CREATEDB`. |
+| `PRUEBAS_DATABASE_URL` | Solo para pruebas: PostgreSQL desechable con un rol superusuario (crea bases y roles temporales). |
 | `DB_POOL_MAX` | Conexiones máximas a PostgreSQL por proceso (10 por defecto). No es el número de usuarios. |
 | `DB_CONNECTION_TIMEOUT_MS` | Espera máxima para obtener conexión (3000 ms). |
 | `DB_IDLE_TIMEOUT_MS` | Cierre de conexiones inactivas (30000 ms). |
@@ -64,6 +64,42 @@ La compuerta revisa, en orden: base de pruebas disponible, `eslint`, pruebas con
 (80 % de líneas y 70 % de ramas en `src/`), dependencias sin vulnerabilidades altas, ausencia de
 secretos versionados, estilo del código, `.env` fuera de git y `docker-compose.yml` válido. Si una
 falla, el cambio no se entrega.
+
+### Base de pruebas real en el equipo
+
+Sin `PRUEBAS_DATABASE_URL` las pruebas del esquema, de concurrencia y del navegador no tienen base y
+la suite no queda completa. Para correrla igual que en CI con PostgreSQL 16 local:
+
+```bash
+sudo pg_ctlcluster 16 main start
+clave=$(openssl rand -hex 16)
+sudo -u postgres psql -c "CREATE ROLE esoe_pruebas LOGIN SUPERUSER PASSWORD '$clave';"
+echo "PRUEBAS_DATABASE_URL=postgresql://esoe_pruebas:$clave@127.0.0.1:5432/postgres" >> .env
+npx playwright install chromium
+npm run verificar
+```
+
+Cada archivo de prueba crea su propia base `esoe_prueba_<aleatorio>`, aplica las 20 migraciones de
+`database/migraciones` y la elimina al terminar, así que el servidor puede quedar encendido entre
+corridas. El rol debe ser superusuario, igual que el de CI: las pruebas crean y retiran roles
+`app_*` y sin ese permiso quedan esperando. Use solo un servidor desechable, nunca el de producción.
+La línea vive solo en `.env`, que git ignora. El resultado esperado es `# skipped 0`: si
+aparecen pruebas omitidas, la base no respondió o falta el navegador.
+
+### Métricas de Vercel fuera de Vercel
+
+`public/index.html` carga `/_vercel/insights/script.js` y `/_vercel/speed-insights/script.js`. En
+Vercel esas rutas las atiende la plataforma antes de llegar a la aplicación; en Docker o en local el
+servidor responde con un script vacío (`application/javascript`), para que la página no registre
+errores en la consola ni falle por tipo MIME.
+
+### Política de contenido y Clerk
+
+La CSP sigue la guía oficial de Clerk: `script-src` y `frame-src` admiten el dominio propio de
+Clerk, `https://challenges.cloudflare.com` y `https://*.protect.clerk.com`; `connect-src` admite
+`https://*.protect.clerk.com:*` (la protección contra abuso usa puertos distintos de 443) y la
+telemetría de Clerk. `script-src` nunca admite `'unsafe-inline'`, `'unsafe-eval'` ni comodines
+genéricos; `tests/sesion.test.js` fija la lista exacta.
 
 ---
 
