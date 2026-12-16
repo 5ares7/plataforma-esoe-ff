@@ -55,7 +55,10 @@ function revisarInstanciaClerk(config, informe) {
 
   informe.datos.dominioClerk = clerk.dominio;
   informe.datos.instanciaClerk = esDeDesarrollo ? 'desarrollo' : 'produccion';
-  if (!esDeDesarrollo) return;
+  if (!esDeDesarrollo) {
+    revisarDominioClerk(clerk, informe);
+    return;
+  }
 
   const motivos = [...llavesDePrueba];
   if (dominioDeDesarrollo) motivos.push(`el dominio ${clerk.dominio}`);
@@ -67,6 +70,27 @@ function revisarInstanciaClerk(config, informe) {
   informe.fallos.push(
     `${detalle} Cree una instancia de produccion en el panel de Clerk y reemplace `
     + 'CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY y CLERK_JWT_KEY por las de esa instancia.'
+  );
+}
+
+function dominioCubreOrigen(dominioClerk, origen) {
+  let host;
+  try {
+    host = new URL(origen).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  const raiz = dominioClerk.toLowerCase().replace(/^clerk\./, '');
+  return host === raiz || host.endsWith(`.${raiz}`);
+}
+
+function revisarDominioClerk(clerk, informe) {
+  if (clerk.origenesAutorizados.length === 0) return;
+  const cubiertos = clerk.origenesAutorizados.filter((origen) => dominioCubreOrigen(clerk.dominio, origen));
+  if (cubiertos.length > 0) return;
+  informe.avisos.push(
+    `El dominio de Clerk (${clerk.dominio}) no corresponde a ningun origen de ORIGEN_PUBLICO `
+    + `(${clerk.origenesAutorizados.join(', ')}). El acceso solo funciona en el dominio de la instancia de produccion.`
   );
 }
 

@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { cargarConfig, dominioDeClerk } = require('../src/config');
+const { cargarConfig, dominioDeClerk, tipoDeLlaveClerk } = require('../src/config');
 
 const LLAVE_PUBLICA = `pk_live_${Buffer.from('clerk.esoe.example$').toString('base64')}`;
 const PRODUCCION = Object.freeze({
@@ -94,4 +94,20 @@ test('config: la publicacion exige origen HTTPS sin rutas ni credenciales', () =
   for (const origen of ['http://esoe.example', 'https://esoe.example/ruta', 'https://usuario:clave@esoe.example']) {
     assert.throws(() => cargarConfig({ ...PRODUCCION, ORIGEN_PUBLICO: origen }), /ORIGEN_PUBLICO/);
   }
+});
+
+test('config: llaves de Clerk de instancias distintas se rechazan', () => {
+  assert.throws(() => cargarConfig({ ...PRODUCCION, CLERK_SECRET_KEY: `sk_test_${'s'.repeat(40)}` }),
+    /instancias distintas/);
+  assert.throws(() => cargarConfig({
+    CLERK_PUBLISHABLE_KEY: `pk_test_${Buffer.from('clerk.esoe.example$').toString('base64')}`,
+    CLERK_SECRET_KEY: `sk_live_${'s'.repeat(40)}`
+  }), /instancias distintas/);
+});
+
+test('config: tipo de llave de Clerk', () => {
+  assert.equal(tipoDeLlaveClerk('pk_live_abc', 'pk'), 'live');
+  assert.equal(tipoDeLlaveClerk('sk_test_abc', 'sk'), 'test');
+  assert.equal(tipoDeLlaveClerk('sk_live_abc', 'pk'), '');
+  assert.equal(tipoDeLlaveClerk('', 'sk'), '');
 });

@@ -50,7 +50,7 @@ function politicaDeContenido(config) {
       'style-src': ["'self'", "'unsafe-inline'"],
       'font-src': ["'self'"],
       'img-src': ["'self'", 'data:', ...(config.clerk.habilitado ? ['https://img.clerk.com'] : [])],
-      'connect-src': ["'self'", ...clerk, ...proteccionClerk, ...telemetriaClerk],
+      'connect-src': ["'self'", ...clerk, ...proteccionClerk.map((origen) => `${origen}:*`), ...telemetriaClerk],
       'worker-src': ["'self'", 'blob:'],
       'frame-src': ["'self'", ...desafio, ...proteccionClerk],
       'object-src': ["'none'"],
@@ -227,6 +227,10 @@ function crearApp(config, dependencias = {}) {
       res.setHeader('Cache-Control', estable ? 'public, max-age=86400' : 'no-cache');
     }
   }));
+
+  app.get(['/_vercel/insights/script.js', '/_vercel/speed-insights/script.js'], (req, res) => {
+    res.set('Cache-Control', 'no-cache').type('application/javascript').send('');
+  });
 
   app.use((req, res) => {
     res.status(404).type('text/plain').send('No encontrado');

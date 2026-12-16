@@ -254,6 +254,7 @@ ol.examen-opciones { padding-left: 20px; }
   --acceso-brillo-fin: rgba(255, 255, 255, 0);
   --acceso-borde-luz: rgba(255, 255, 255, 0.18);
   --acceso-borde-luz-fuerte: rgba(255, 255, 255, 0.22);
+  --acceso-brillo-boton: rgba(255, 255, 255, 0.25);
   --acceso-sombra-boton: rgba(10, 42, 53, 0.28);
   --acceso-sombra-boton-fuerte: rgba(10, 42, 53, 0.32);
   --acceso-campo-noche: rgba(255, 255, 255, 0.08);
@@ -896,7 +897,7 @@ select.form-control { width: auto; min-width: 180px; max-width: 100%; }
 #login-clerk .acceso-campo:hover { border-color: color-mix(in srgb, var(--marca-2) 55%, var(--linea)); }
 #login-clerk .acceso-campo:focus { outline: none; border-color: var(--marca-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--marca-2) 22%, transparent), inset 0 1px 2px var(--vidrio-tenue); }
 #login-clerk .acceso-boton { position: relative; overflow: hidden; min-height: 50px; border-radius: 999px; border: 0; background: linear-gradient(180deg, var(--acceso-brillo) 0%, var(--acceso-brillo-fin) 60%), var(--estructura); color: var(--sobre-estructura); font-size: var(--fs-base); font-weight: 700; letter-spacing: .01em; text-transform: none; box-shadow: 0 8px 22px var(--acceso-sombra-boton), inset 0 1px 0 var(--acceso-borde-luz); transition: transform .18s var(--curva-entrada), box-shadow .18s var(--curva-entrada); }
-#login-clerk .acceso-boton::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.25) 50%, transparent 65%); background-size: 250% 100%; background-position: 150% 0; transition: background-position .6s var(--curva-entrada); }
+#login-clerk .acceso-boton::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, var(--acceso-brillo-boton) 50%, transparent 65%); background-size: 250% 100%; background-position: 150% 0; transition: background-position .6s var(--curva-entrada); }
 #login-clerk .acceso-boton:hover { transform: translateY(-1px); box-shadow: 0 12px 28px var(--acceso-sombra-boton-fuerte), inset 0 1px 0 var(--acceso-borde-luz-fuerte); }
 #login-clerk .acceso-boton:hover::after { background-position: -50% 0; }
 #login-clerk .acceso-boton:active { transform: translateY(0) scale(.985); }
