@@ -66,7 +66,7 @@ CREATE TABLE archivos (
     institucion_id UUID NOT NULL REFERENCES instituciones(id),
     subido_por UUID NOT NULL REFERENCES usuarios(id),
     destino destino_archivo NOT NULL,
-    clave VARCHAR(200) NOT NULL UNIQUE,      -- inst/<uuid>/<destino>/<uuid>
+    clave VARCHAR(200) NOT NULL UNIQUE,
     nombre_original VARCHAR(200) NOT NULL,
     tipo_mime VARCHAR(100) NOT NULL,
     tamano_bytes BIGINT NOT NULL CHECK (tamano_bytes > 0),
@@ -76,6 +76,8 @@ CREATE TABLE archivos (
     CONSTRAINT archivos_id_institucion_key UNIQUE (id, institucion_id)
 );
 ```
+
+`clave` sigue el formato `inst/<uuid>/<destino>/<uuid>`.
 
 Enlaces con los recursos existentes, siempre con clave compuesta
 `(archivo_id, institucion_id)` como el resto del esquema:
@@ -136,9 +138,9 @@ CREATE TABLE correos_salientes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     institucion_id UUID NOT NULL REFERENCES instituciones(id),
     usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-    plantilla VARCHAR(60) NOT NULL,             -- recordatorio_evento, soporte_respuesta...
-    datos JSONB NOT NULL,                       -- solo ids y textos cortos
-    clave_unica VARCHAR(200) NOT NULL UNIQUE,   -- evita duplicados
+    plantilla VARCHAR(60) NOT NULL,
+    datos JSONB NOT NULL,
+    clave_unica VARCHAR(200) NOT NULL UNIQUE,
     estado estado_correo NOT NULL DEFAULT 'PENDIENTE',
     intentos SMALLINT NOT NULL DEFAULT 0,
     proximo_intento TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -150,12 +152,15 @@ CREATE TABLE correos_salientes (
 
 CREATE TABLE preferencias_correo (
     usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-    categoria VARCHAR(40) NOT NULL,             -- calendario, soporte, calificaciones
+    categoria VARCHAR(40) NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY (usuario_id, categoria)
 );
 ```
 
+- `plantilla` es el nombre de la plantilla (`recordatorio_evento`, `soporte_respuesta`, ...);
+  `datos` guarda solo ids y textos cortos; `clave_unica` evita correos duplicados.
+- `categoria` de `preferencias_correo` es `calendario`, `soporte` o `calificaciones`.
 - El despachador toma lotes con `FOR UPDATE SKIP LOCKED`, así dos réplicas no
   envían el mismo correo.
 - Reintentos con espera creciente (1, 5, 30 min, 2 h, 12 h); tras 5 fallos queda
@@ -234,7 +239,7 @@ Van en `.env` (fuera de git) y en el panel de Vercel; `.env.example` lleva solo
 los nombres.
 
 ```
-ALMACENAMIENTO_PROVEEDOR=s3          # s3 | memoria
+ALMACENAMIENTO_PROVEEDOR=s3
 ALMACENAMIENTO_ENDPOINT=
 ALMACENAMIENTO_REGION=auto
 ALMACENAMIENTO_BUCKET=
@@ -242,13 +247,15 @@ ALMACENAMIENTO_ACCESO=
 ALMACENAMIENTO_SECRETO=
 ALMACENAMIENTO_CUOTA_GB=20
 
-CORREO_PROVEEDOR=resend              # resend | smtp | memoria
+CORREO_PROVEEDOR=resend
 CORREO_REMITENTE=
 RESEND_API_KEY=
 RESEND_SECRETO_WEBHOOK=
 SMTP_URL=
 CRON_SECRET=
 ```
+
+`ALMACENAMIENTO_PROVEEDOR` admite `s3` o `memoria`; `CORREO_PROVEEDOR` admite `resend`, `smtp` o `memoria`.
 
 Sin `ALMACENAMIENTO_*` o `CORREO_*` la plataforma sigue funcionando como hoy:
 las opciones de subir archivo y los avisos por correo no aparecen.
