@@ -1,6 +1,7 @@
 # Diseño: archivos y correo saliente (segunda etapa del LMS)
 
-Estado: propuesta, pendiente de elegir proveedor.
+Estado: propuesta, pendiente de elegir proveedor. Ya implementado lo que no
+depende del proveedor (ver sección 9).
 Fecha: 2026-12-16.
 
 ## 1. Objetivo
@@ -37,7 +38,7 @@ Navegador                 API (Express)                 Bucket S3
    |                               | tamaño; inserta archivo  |
    |                               | estado PENDIENTE         |
    |<------------------------------| {archivo_id, url PUT 5 min}
-   | PUT (bytes) ------------------------------------------->  |
+   | PUT (bytes)
    | POST /api/archivos/:id/confirmar                          |
    |------------------------------>| HEAD objeto: tamaño real,|
    |                               | tipo; lee 4 KB iniciales |
@@ -66,7 +67,7 @@ CREATE TABLE archivos (
     institucion_id UUID NOT NULL REFERENCES instituciones(id),
     subido_por UUID NOT NULL REFERENCES usuarios(id),
     destino destino_archivo NOT NULL,
-    clave VARCHAR(200) NOT NULL UNIQUE,      -- inst/<uuid>/<destino>/<uuid>
+    clave VARCHAR(200) NOT NULL UNIQUE,
     nombre_original VARCHAR(200) NOT NULL,
     tipo_mime VARCHAR(100) NOT NULL,
     tamano_bytes BIGINT NOT NULL CHECK (tamano_bytes > 0),
@@ -76,6 +77,9 @@ CREATE TABLE archivos (
     CONSTRAINT archivos_id_institucion_key UNIQUE (id, institucion_id)
 );
 ```
+
+La clave del objeto sigue el formato `inst/<institucion>/<destino>/<id>` y la base
+lo exige con una regla, así ningún archivo queda fuera de su institución.
 
 Enlaces con los recursos existentes, siempre con clave compuesta
 `(archivo_id, institucion_id)` como el resto del esquema:
@@ -136,9 +140,9 @@ CREATE TABLE correos_salientes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     institucion_id UUID NOT NULL REFERENCES instituciones(id),
     usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-    plantilla VARCHAR(60) NOT NULL,             -- recordatorio_evento, soporte_respuesta...
-    datos JSONB NOT NULL,                       -- solo ids y textos cortos
-    clave_unica VARCHAR(200) NOT NULL UNIQUE,   -- evita duplicados
+    plantilla VARCHAR(60) NOT NULL,
+    datos JSONB NOT NULL,
+    clave_unica VARCHAR(200) NOT NULL UNIQUE,
     estado estado_correo NOT NULL DEFAULT 'PENDIENTE',
     intentos SMALLINT NOT NULL DEFAULT 0,
     proximo_intento TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -150,7 +154,7 @@ CREATE TABLE correos_salientes (
 
 CREATE TABLE preferencias_correo (
     usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
-    categoria VARCHAR(40) NOT NULL,             -- calendario, soporte, calificaciones
+    categoria VARCHAR(40) NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
     PRIMARY KEY (usuario_id, categoria)
 );
@@ -179,7 +183,7 @@ CREATE TABLE preferencias_correo (
 
 | Despliegue | Disparador |
 |---|---|
-| Docker Compose | Servicio `despachador` (misma imagen, `node scripts/despachar-correos.js --bucle`) que barre cada minuto. |
+| Docker Compose | Servicio `despachador` (misma imagen, `node scripts/despachar-correos.js
 | Vercel Pro | Vercel Cron cada 5 minutos contra `POST /api/interno/despachar`, protegido con `CRON_SECRET`. |
 | Vercel Hobby | Su cron solo corre una vez al día, que no sirve para recordatorios. Alternativa: un flujo programado de GitHub Actions cada 10 minutos contra el mismo endpoint. |
 
@@ -234,7 +238,7 @@ Van en `.env` (fuera de git) y en el panel de Vercel; `.env.example` lleva solo
 los nombres.
 
 ```
-ALMACENAMIENTO_PROVEEDOR=s3          # s3 | memoria
+ALMACENAMIENTO_PROVEEDOR=s3
 ALMACENAMIENTO_ENDPOINT=
 ALMACENAMIENTO_REGION=auto
 ALMACENAMIENTO_BUCKET=
@@ -242,13 +246,16 @@ ALMACENAMIENTO_ACCESO=
 ALMACENAMIENTO_SECRETO=
 ALMACENAMIENTO_CUOTA_GB=20
 
-CORREO_PROVEEDOR=resend              # resend | smtp | memoria
+CORREO_PROVEEDOR=resend
 CORREO_REMITENTE=
 RESEND_API_KEY=
 RESEND_SECRETO_WEBHOOK=
 SMTP_URL=
 CRON_SECRET=
 ```
+
+`ALMACENAMIENTO_PROVEEDOR` admite `s3` o `memoria`; `CORREO_PROVEEDOR` admite
+`resend`, `smtp` o `memoria`.
 
 Sin `ALMACENAMIENTO_*` o `CORREO_*` la plataforma sigue funcionando como hoy:
 las opciones de subir archivo y los avisos por correo no aparecen.
@@ -266,3 +273,24 @@ las opciones de subir archivo y los avisos por correo no aparecen.
    `vercel.json` o flujo programado.
 6. Manual: `docs/operacion.md` con alta del bucket, CORS, dominio de correo y
    rotación de llaves.
+
+## 9. Avance
+
+Ya implementado y probado contra Postgres 16:
+
+- `database/migraciones/0021_archivos_y_correo.sql`: tablas `archivos`,
+  `entregas_archivos`, `mensajes_soporte_archivos`, `correos_salientes`,
+  `preferencias_correo` y `direcciones_bloqueadas`, con sus reglas (clave dentro
+  de la institución, solo archivos listos y del destino correcto, hasta 5
+  archivos por entrega y 3 por mensaje, archivo confirmado inmutable).
+- `src/archivos/reglas.js`: tipos y tamaños por destino, saneo del nombre,
+  comprobación de firma mágica, clave del objeto y `Content-Disposition`.
+- `src/correo/cola.js`: encolar con preferencia y sin duplicados, barrido de
+  recordatorios vencidos, despacho por lotes con `SKIP LOCKED`, reintentos y
+  enlace de baja firmado.
+- `src/correo/plantillas.js` y `src/correo/memoria.js`.
+- Pruebas: `tests/archivos-base.test.js`, `tests/archivos-reglas.test.js`,
+  `tests/correo-cola.test.js`.
+
+Pendiente del proveedor: adaptador de almacenamiento, adaptador de correo,
+rutas HTTP, interfaz, despachador programado y alta en `docker-compose.yml`.
