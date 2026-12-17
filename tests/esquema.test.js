@@ -65,11 +65,12 @@ test('esquema: se aplica completo sobre una base vacia', { skip: omitir }, async
   const { rows } = await db.query(
     `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`);
   assert.deepEqual(rows.map((r) => r.table_name), [
-    'auditoria', 'calificaciones', 'catedraticos', 'clases', 'contenidos',
-    'cuentas_externas', 'cursos', 'detalle_asistencia', 'entregas', 'estudiantes', 'eventos_calendario', 'examenes',
-    'inscripciones_detectadas', 'instituciones', 'intentos_examen',
-    'lecturas_soporte', 'limites_peticion', 'materias', 'mensajes_soporte', 'migraciones_aplicadas', 'periodos_lectivos',
-    'planeacion_sesiones', 'planeaciones', 'plataformas_externas', 'preguntas_examen', 'promociones', 'recordatorios_calendario',
+    'archivos', 'auditoria', 'calificaciones', 'catedraticos', 'clases', 'contenidos', 'correos_salientes',
+    'cuentas_externas', 'cursos', 'detalle_asistencia', 'direcciones_bloqueadas', 'entregas', 'entregas_archivos',
+    'estudiantes', 'eventos_calendario', 'examenes', 'inscripciones_detectadas', 'instituciones', 'intentos_examen',
+    'lecturas_soporte', 'limites_peticion', 'materias', 'mensajes_soporte', 'mensajes_soporte_archivos',
+    'migraciones_aplicadas', 'periodos_lectivos', 'planeacion_sesiones', 'planeaciones', 'plataformas_externas',
+    'preferencias_correo', 'preguntas_examen', 'promociones', 'recordatorios_calendario',
     'respuestas_examen', 'sesiones_asistencia', 'solicitudes_soporte', 'tareas', 'unidades', 'usuarios'
   ]);
 });
